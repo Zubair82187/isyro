@@ -8,6 +8,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.Set;
+
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
@@ -46,4 +50,10 @@ public class BusinessRequest {
 
     // Online presence
     private String whatsapp;
+
+    private LocalTime openingTime;
+
+    private LocalTime closingTime;
+
+    private Set<DayOfWeek> weeklyOffDays;
 }

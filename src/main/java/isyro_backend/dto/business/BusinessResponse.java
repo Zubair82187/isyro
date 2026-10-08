@@ -5,6 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.Set;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -20,4 +24,7 @@ public class BusinessResponse {
     private String state;
     private String pincode;
     private String whatsapp;
+    private LocalTime openingTime;
+    private LocalTime closingTime;
+    private Set<DayOfWeek> weeklyOffDays;
 }

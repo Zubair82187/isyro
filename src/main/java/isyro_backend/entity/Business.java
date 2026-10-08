@@ -8,9 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
-import java.sql.Date;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.Set;
 
 @Entity
 @Data
@@ -58,7 +58,17 @@ public class Business {
     // Online presence
     private String whatsapp;
 
-    //Timing
+    // Store hours
+    private LocalTime openingTime;
 
+    private LocalTime closingTime;
 
+    @ElementCollection(targetClass = DayOfWeek.class)
+    @CollectionTable(name = "weekly_off_days", joinColumns = @JoinColumn(name = "business_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "off_day", nullable = false)
+    private Set<DayOfWeek> weeklyOffDays;
+
+    private String logo;
+    private String cover;
 }
