@@ -1,5 +1,6 @@
 package isyro_backend.service;
 
+
 import isyro_backend.dto.business.BusinessRequest;
 import isyro_backend.dto.business.BusinessResponse;
 import isyro_backend.entity.Business;
@@ -11,8 +12,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
 
 @Slf4j
 @Service
@@ -21,9 +26,20 @@ public class BusinessService {
 
     private final BusinessRepository businessRepository;
     private final BusinessMapper mapper;
+    private final CloudinaryService cloudinaryService;
+    private final Executor imageUploadExecutor;
+
 
     @Transactional
-    public BusinessResponse createBusiness(BusinessRequest request) {
+    public BusinessResponse createBusiness(BusinessRequest request,  MultipartFile logo, MultipartFile cover) {
+        CompletableFuture<String> logoFuture = uploadImageIfPresent(logo, "Logo");
+        CompletableFuture<String> coverFuture = uploadImageIfPresent(cover, "Cover");
+
+        String logoUrl = logoFuture.join();
+        String coverUrl = coverFuture.join();
+        request.setLogo(logoUrl);
+        request.setCover(coverUrl);
+
         try {
             Business saved = businessRepository.save(mapper.toBusiness(request));
             log.info("Created business with id {}", saved.getId());
@@ -32,6 +48,21 @@ public class BusinessService {
             log.error("Database error while creating business", exception);
             throw exception;
         }
+    }
+
+    private CompletableFuture<String> uploadImageIfPresent(MultipartFile file, String imageType) {
+        if (file == null || file.isEmpty()) {
+            return CompletableFuture.completedFuture(null);
+        }
+
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return cloudinaryService.uploadImage(file);
+            } catch (IOException exception) {
+                log.error("{} image upload failed", imageType, exception);
+                return null;
+            }
+        }, imageUploadExecutor);
     }
 
     @Transactional(readOnly = true)

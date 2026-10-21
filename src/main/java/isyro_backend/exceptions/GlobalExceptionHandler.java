@@ -10,6 +10,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.Map;
@@ -44,6 +46,21 @@ public class GlobalExceptionHandler {
         return responseEntity(HttpStatus.NOT_FOUND, e);
     }
 
+    @ExceptionHandler(ProductCategoryNotFoundException.class)
+    public ResponseEntity<Object> productCategoryNotFoundException(ProductCategoryNotFoundException e) {
+        return responseEntity(HttpStatus.NOT_FOUND, e);
+    }
+
+    @ExceptionHandler(ProductCategoryAlreadyExistsException.class)
+    public ResponseEntity<Object> productCategoryConflict(ProductCategoryAlreadyExistsException e) {
+        return responseEntity(HttpStatus.CONFLICT, e);
+    }
+
+    @ExceptionHandler(ProductCategoryInUseException.class)
+    public ResponseEntity<Object> productCategoryInUse(ProductCategoryInUseException e) {
+        return responseEntity(HttpStatus.CONFLICT, e);
+    }
+
     @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class})
     public ResponseEntity<Object> invalidRequest(Exception e) {
         return responseEntity(HttpStatus.BAD_REQUEST, "Invalid request", Map.of());
@@ -62,6 +79,35 @@ public class GlobalExceptionHandler {
     }
 
 
+    @ExceptionHandler(ImageNotFoundException.class)
+    public ResponseEntity<Object> imageNotFoundException(ImageNotFoundException e) {
+        log.error("Image not found exception", e);
+        return responseEntity(HttpStatus.NOT_FOUND, e);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<Object> noResourceFound(NoResourceFoundException e){
+        log.error("No resource found: {}", e.getResourcePath());
+
+        ResponseError responseError = new ResponseError(LocalDateTime.now(),
+                "API endpoint not found. Please check the request URL.",
+                HttpStatus.NOT_FOUND.value());
+
+        return responseEntity(HttpStatus.NOT_FOUND, e);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<Object> requestPartMissing(MissingServletRequestPartException exception){
+        log.error("Missing request part exception", exception);
+        return ResponseEntity.badRequest().build();
+    }
+
+    @ExceptionHandler(TooManyImagesException.class)
+    public ResponseEntity<Object> tooManyImagesException(TooManyImagesException e) {
+        log.error("Too many images exception", e);
+        return responseEntity(HttpStatus.BAD_REQUEST, e);
+    }
+
     private ResponseEntity<Object> responseEntity(HttpStatus status, Exception exception){
         ResponseError responseError = new ResponseError(LocalDateTime.now(), exception.getMessage(), status.value());
         return new ResponseEntity<>(responseError, status);
@@ -75,4 +121,6 @@ public class GlobalExceptionHandler {
         );
         return new ResponseEntity<>(responseError, status);
     }
+
+
 }

@@ -57,6 +57,8 @@ public class Business {
 
     // Online presence
     private String whatsapp;
+    private String instagram;
+    private String facebook;
 
     // Store hours
     private LocalTime openingTime;

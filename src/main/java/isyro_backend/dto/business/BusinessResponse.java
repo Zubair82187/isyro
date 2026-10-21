@@ -27,4 +27,6 @@ public class BusinessResponse {
     private LocalTime openingTime;
     private LocalTime closingTime;
     private Set<DayOfWeek> weeklyOffDays;
+    private String logo;
+    private String cover;
 }
