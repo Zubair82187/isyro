@@ -37,11 +37,12 @@ public class BusinessService {
 
         String logoUrl = logoFuture.join();
         String coverUrl = coverFuture.join();
-        request.setLogo(logoUrl);
-        request.setCover(coverUrl);
 
+        Business business = mapper.toBusiness(request);
+        business.setLogo(logoUrl);
+        business.setCover(coverUrl);
         try {
-            Business saved = businessRepository.save(mapper.toBusiness(request));
+            Business saved = businessRepository.save(business);
             log.info("Created business with id {}", saved.getId());
             return mapper.toBusinessResponse(saved);
         } catch (DataAccessException exception) {

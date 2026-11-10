@@ -5,6 +5,7 @@ import isyro_backend.enums.Availability;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.OneToMany;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,20 +19,24 @@ import java.util.List;
 @AllArgsConstructor
 public class ProductRequest {
 
-    @NonNull
+    @NotNull(message = "product name is required")
     private String name;
 
-    @NonNull
+    @NotNull(message = "description is required")
     private String description;
 
-    @NonNull
+    @NotNull(message = "price is required")
     private Long price;
 
-    @NonNull
+    @NotNull(message = "availability is required")
     @Enumerated(EnumType.STRING)
     private Availability availability;
 
 
-    @NonNull
+    @NotNull(message = "business id is required")
     private Long businessId;
+
+    private List<String> categories;
+
+    private List<String> collection;
 }

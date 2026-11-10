@@ -61,7 +61,4 @@ public class BusinessRequest {
     private LocalTime closingTime;
 
     private Set<DayOfWeek> weeklyOffDays;
-
-    private String logo;
-    private String cover;
 }

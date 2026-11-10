@@ -2,8 +2,10 @@ package isyro_backend.service;
 
 import isyro_backend.dto.product.ProductRequest;
 import isyro_backend.dto.product.ProductResponse;
+import isyro_backend.dto.PageResponse;
 import isyro_backend.entity.Business;
 import isyro_backend.entity.Product;
+import isyro_backend.enums.Availability;
 import isyro_backend.exceptions.BusinessNotFoundException;
 import isyro_backend.exceptions.ProductNotFoundException;
 import isyro_backend.exceptions.TooManyImagesException;
@@ -15,6 +17,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.io.IOException;
 import java.util.List;
@@ -39,7 +45,7 @@ public class ProductService {
         Product product = productMapper.toProduct(request);
         product.setBusiness(business);
 
-        if(images.size()>10){
+        if (images != null && images.size() > 10) {
             throw new TooManyImagesException("Too many images");
         }
 
@@ -52,8 +58,15 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProductResponse> getAllProducts() {
-        return productRepository.findAll().stream().map(productMapper::toProductResponse).toList();
+    public PageResponse<ProductResponse> getAllProducts(int page, int size) {
+        if (page < 0 || size < 1 || size > 300) {
+            throw new IllegalArgumentException("Page must be non-negative and size must be between 1 and 300");
+        }
+        Pageable pageable = PageRequest.of(page, size);
+        Page<ProductResponse> result = productRepository.findAll(pageable)
+                .map(productMapper::toProductResponse);
+        return new PageResponse<>(result.getContent(), result.getNumber(), result.getSize(),
+                result.getTotalElements(), result.getTotalPages(), result.isFirst(), result.isLast());
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +92,44 @@ public class ProductService {
         log.info("Deleted product with id {}", id);
     }
 
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getProductsByName(String name) {
+        List<Product> productList = productRepository.findByNameContainingIgnoreCase(name);
+        log.info("Found {} products", productList.size());
+        return productList.stream().map(productMapper::toProductResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getProductsByCategory(String category) {
+        List<Product> productList = productRepository.findByCategoriesContaining(category);
+        log.info("Found {} products by category", productList.size());
+        return productList.stream().map(productMapper::toProductResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getProductByAvailability(Availability availability) {
+
+        List<Product> productList = productRepository.findByAvailability(availability);
+
+        log.info("Found {} products by availability", productList.size());
+        return productList.stream().map(productMapper::toProductResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getProductsByCollection(String collection) {
+        return productRepository.findByCollectionContaining(collection).stream()
+                .map(productMapper::toProductResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ProductResponse> getProductsByCollectionSortedByPrice(String collection, boolean ascending) {
+        Sort sort = Sort.by(ascending ? Sort.Direction.ASC : Sort.Direction.DESC, "price");
+        return productRepository.findByCollectionContaining(collection, sort).stream()
+                .map(productMapper::toProductResponse).toList();
+    }
+
+
     private Product findProduct(long id) {
         return productRepository.findById(id)
                 .orElseThrow(() -> new ProductNotFoundException("Product not found with id " + id));
@@ -91,14 +142,12 @@ public class ProductService {
 
 
     private CompletableFuture<List<String>> uploadProductImages(List<MultipartFile> images) {
-
-        if(images == null){
-            CompletableFuture.completedFuture(null);
+        if (images == null || images.isEmpty()) {
+            return CompletableFuture.completedFuture(List.of());
         }
 
         return CompletableFuture.supplyAsync(()->{
             try{
-                assert images != null;
                 return cloudinaryService.uploadImages(images);
             } catch (IOException exception) {
                 log.error("{} image upload failed", "productImages", exception);

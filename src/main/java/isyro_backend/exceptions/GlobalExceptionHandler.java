@@ -4,6 +4,7 @@ package isyro_backend.exceptions;
 import isyro_backend.entity.ResponseError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.dao.DataAccessException;
@@ -99,13 +100,28 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MissingServletRequestPartException.class)
     public ResponseEntity<Object> requestPartMissing(MissingServletRequestPartException exception){
         log.error("Missing request part exception", exception);
-        return ResponseEntity.badRequest().build();
+        String message = "Required part '" +
+                exception.getRequestPartName() + "' is missing";
+
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of(
+                        "message", message,
+                        "status", HttpStatus.BAD_REQUEST.value()
+                ));
     }
+
 
     @ExceptionHandler(TooManyImagesException.class)
     public ResponseEntity<Object> tooManyImagesException(TooManyImagesException e) {
         log.error("Too many images exception", e);
         return responseEntity(HttpStatus.BAD_REQUEST, e);
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<Object> mediaTypeNotSupportedException(HttpMediaTypeNotSupportedException e) {
+        log.error("Media type not supported", e);
+        return responseEntity(HttpStatus.UNSUPPORTED_MEDIA_TYPE, e);
     }
 
     private ResponseEntity<Object> responseEntity(HttpStatus status, Exception exception){

@@ -4,7 +4,6 @@ package isyro_backend.entity;
 import isyro_backend.enums.Availability;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -28,16 +27,28 @@ public class Product {
     @Column(nullable = false)
     private Long price;
 
-    @Column(nullable = false)
+    @ElementCollection
+    @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
+    @Column(name = "image_url", nullable = false)
     private List<String> images;
+
+    @ElementCollection
+    @CollectionTable(name = "product_categories", joinColumns = @JoinColumn(name = "product_id"))
+    @Column(name = "category")
+    private List<String> categories;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private Availability availability;
 
+    @ElementCollection
+    @CollectionTable(name = "product_collections", joinColumns = @JoinColumn(name = "product_id"))
+    @Column(name = "collection_name")
+    private List<String> collection;
+
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "business", nullable = false)
+    @JoinColumn(name = "business_id", nullable = false)
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
     private Business business;

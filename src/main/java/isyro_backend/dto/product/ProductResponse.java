@@ -36,4 +36,8 @@ public class ProductResponse {
     private Availability availability;
 
     private Long businessId;
+
+    private List<String> categories;
+
+    private List<String> collection;
 }
