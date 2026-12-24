@@ -17,9 +17,6 @@ public class LoginResponse {
     private BusinessType businessType;
     private String description;
 
-    private String phone;
-    private String email;
-
     private String address;
     private String city;
     private String state;
@@ -28,4 +25,8 @@ public class LoginResponse {
     private String website;
     private String instagram;
     private String whatsapp;
+
+    private String accessToken;
+    private String tokenType;
+    private long expiresIn;
 }

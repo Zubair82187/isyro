@@ -67,6 +67,17 @@ public class GlobalExceptionHandler {
         return responseEntity(HttpStatus.BAD_REQUEST, "Invalid request", Map.of());
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<Object> invalidArgument(IllegalArgumentException e) {
+        return responseEntity(HttpStatus.BAD_REQUEST, e);
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<Object> unavailableAuthProvider(IllegalStateException e) {
+        log.error("Authentication provider is unavailable", e);
+        return responseEntity(HttpStatus.SERVICE_UNAVAILABLE, "Email verification is not configured", Map.of());
+    }
+
     @ExceptionHandler(DataAccessException.class)
     public ResponseEntity<Object> databaseError(DataAccessException e) {
         log.error("Database operation failed", e);

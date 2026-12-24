@@ -28,31 +28,24 @@ public class Business {
     @Column(nullable = false)
     private String name;
 
-    @NonNull
     @Enumerated(EnumType.STRING)
     @Column(name = "business_type")
     private BusinessType businessType;
 
-    @NonNull
     private String description;
 
     // Contact information
-    @NonNull
     private String phone;
 
     private String email;
 
     // Address
-    @NonNull
     private String address;
 
-    @NonNull
     private String city;
 
-    @NonNull
     private String state;
 
-    @NonNull
     private String pincode;
 
     // Online presence
@@ -73,4 +66,7 @@ public class Business {
 
     private String logo;
     private String cover;
+
+    @OneToOne(mappedBy = "business")
+    private User user;
 }

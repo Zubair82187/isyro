@@ -21,10 +21,12 @@ public class BusinessUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(@NonNull String username) throws UsernameNotFoundException {
 
         User user = repository.findByUsername(username)
-                .orElseThrow(()->new RuntimeException("usr not found exception"));
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
         return org.springframework.security.core.userdetails.User.withUsername(user.getUsername())
                 .password(user.getPassword())
+                .authorities("ROLE_" + user.getAuthority())
+                .disabled(!user.isVerified())
                 .build();
     }
 }

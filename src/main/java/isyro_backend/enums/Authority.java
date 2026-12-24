@@ -1,4 +1,8 @@
 package isyro_backend.enums;
 
-public class Authority {
+/** Authorities assigned to authenticated application users. */
+public enum Authority {
+    USER,
+    ADMIN,
+    BUSINESS
 }
